@@ -28,7 +28,7 @@ services:
       - traefik.enable=false
     ports:
       - 127.0.0.1:6060:6060
-    restart: unless-stopped
+    restart: always
     volumes:
       - ./config/crowdsec:/etc/crowdsec
       - ./config/crowdsec/db:/var/lib/crowdsec/data
