@@ -106,6 +106,7 @@ services:
         - traefik
         - healthcheck
         - --ping
+        - --configFile=/etc/traefik/traefik_config.yml
       timeout: 5s
     image: docker.io/traefik:v3.8.0
     network_mode: service:gerbil
