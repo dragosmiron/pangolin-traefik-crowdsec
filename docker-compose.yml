@@ -23,7 +23,11 @@ services:
         - lapi
         - status
       timeout: 5s
-    image: docker.io/crowdsecurity/crowdsec:v1.8.1
+    deploy:
+      resources:
+        limits:
+          memory: 512m
+    image: docker.io/crowdsecurity/crowdsec:v1.8.2
     labels:
       - traefik.enable=false
     ports:
@@ -45,6 +49,10 @@ services:
     depends_on:
       pangolin:
         condition: service_healthy
+    deploy:
+      resources:
+        limits:
+          memory: 256m
     image: docker.io/fosrl/gerbil:1.5.2
     ports:
       - 51820:51820/udp
@@ -85,7 +93,21 @@ services:
         condition: service_healthy
       pangolin:
         condition: service_healthy
-    image: docker.io/traefik:v3.7
+    deploy:
+      resources:
+        limits:
+          memory: 512m
+    healthcheck:
+      interval: 15s
+      retries: 3
+      start_period: 10s
+      test:
+        - CMD
+        - traefik
+        - healthcheck
+        - --ping
+      timeout: 5s
+    image: docker.io/traefik:v3.8.0
     network_mode: service:gerbil
     restart: unless-stopped
     volumes:

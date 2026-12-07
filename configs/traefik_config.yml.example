@@ -36,8 +36,8 @@ accessLog:
       - 500-599
   format: json
 api:
-  dashboard: true
-  insecure: true
+  dashboard: false
+  insecure: false
 certificatesResolvers:
   letsencrypt:
     acme:
@@ -71,7 +71,7 @@ experimental:
       version: v1.7.0
     crowdsec:
       moduleName: github.com/maxlerebourg/crowdsec-bouncer-traefik-plugin
-      version: v1.4.4
+      version: v1.7.1
 log:
   compress: true
   format: json
@@ -87,5 +87,3 @@ providers:
   http:
     endpoint: http://pangolin:3001/api/v1/traefik-config
     pollInterval: 5s
-serversTransport:
-  insecureSkipVerify: true

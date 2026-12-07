@@ -1,6 +1,6 @@
-# Pangolin Docker Stack (with Gerbil, Traefik v3.7 & CrowdSec AppSec WAF)
+# Pangolin Docker Stack (with Gerbil, Traefik v3.8 & CrowdSec AppSec WAF)
 
-Production-ready deployment configuration for self-hosting [Pangolin](https://github.com/fosrl/pangolin) reverse-proxy and secure WireGuard tunnel manager, protected by **Traefik v3.7** with automatic Let's Encrypt TLS and **CrowdSec AppSec WAF**.
+Self-hosting configuration for [Pangolin](https://github.com/fosrl/pangolin) reverse-proxy and WireGuard tunnel manager, protected by **Traefik v3.8** with automatic Let's Encrypt TLS and **CrowdSec AppSec WAF**.
 
 ---
 
@@ -9,7 +9,7 @@ Production-ready deployment configuration for self-hosting [Pangolin](https://gi
 | Feature | Standard Docker Install | This Hardened Stack |
 | :--- | :--- | :--- |
 | **Edge Protection** | Exposed directly to internet | **CrowdSec AppSec WAF** blocks `.env` scans, SQLi, and exploits with 403 Forbidden |
-| **TLS & Routing** | Manual certbot / reverse proxy setup | **Traefik v3.7** with automated Let's Encrypt TLS & HTTP/3 (QUIC) support |
+| **TLS & Routing** | Manual certbot / reverse proxy setup | **Traefik v3.8** with automated Let's Encrypt TLS & HTTP/3 (QUIC) support |
 | **Secrets & Keys** | Manual generation in YAML files | **Zero-touch**: Cryptographic keys & bouncer tokens auto-generated on fresh deploy |
 | **OS Security** | Default OS settings | **`bootstrap-os.sh`** configures UFW firewall, Fail2ban 24h jail, and kernel hardening |
 | **Updates** | Risk of overwriting live configs | **Safe in-place updates**: Preserves existing secrets, keys, and SQLite databases |
@@ -46,9 +46,9 @@ Add two **A records** in your DNS provider (e.g. Cloudflare, Porkbun, Namecheap)
 Prepares a fresh Ubuntu/Debian VPS with hardened SSH, UFW firewall, Fail2ban, and Docker:
 
 ```bash
-# Optional: customize SSH port (default is 48222)
-export SSH_PORT=48222
-sudo bash bootstrap-os.sh
+# Set your real SSH port (example: 2222; or put SSH_PORT=2222 in .env)
+export SSH_PORT=2222
+sudo -E bash bootstrap-os.sh
 ```
 
 ### 3. Deploy Stack
@@ -69,11 +69,6 @@ Run a full automated update (creates a configuration backup, pulls latest contai
 **Directly on the VPS:**
 ```bash
 cd /opt/pangolin && ./deploy.sh --update
-```
-
-**Remotely from your local machine:**
-```bash
-./deploy.sh --remote root@cloudserver --update
 ```
 
 ### Update CrowdSec Security Rules & Threat Intelligence
@@ -104,8 +99,11 @@ curl -ks -I https://pangolin.yourdomain.com/.env
 
 - **Pangolin Manager:** `fosrl/pangolin:ee-1.23.0`
 - **Gerbil WireGuard Tunnel:** `fosrl/gerbil:1.5.2`
-- **Traefik Reverse Proxy:** `traefik:v3.7`
-- **CrowdSec IPS & WAF:** `crowdsecurity/crowdsec:v1.8.1`
+- **Traefik Reverse Proxy:** `traefik:v3.8.0`
+- **CrowdSec IPS & WAF:** `crowdsecurity/crowdsec:v1.8.2`
+
+> [!NOTE]
+> `configs/*.example` contains templates; `deploy.sh` writes live configs to `config/` (gitignored, except `config/crowdsec/acquis.d/`). Default Pangolin flags (`require_email_verification: false`, `allow_raw_resources: true`) assume invite-only self-hosting without SMTP.
 
 ---
 

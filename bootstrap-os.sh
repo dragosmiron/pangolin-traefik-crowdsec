@@ -30,9 +30,13 @@ else
   fi
 fi
 
-SSH_PORT="${SSH_PORT:-${DETECTED_SSH_PORT:-39422}}"
-DEPLOY_USER="${DEPLOY_USER:-${DETECTED_USER:-deploy}}"
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+ENV_SSH_PORT=""
+if [[ -z "${SSH_PORT:-}" ]] && [[ -f "${SCRIPT_DIR}/.env" ]]; then
+  ENV_SSH_PORT="$(grep "^SSH_PORT=" "${SCRIPT_DIR}/.env" | head -n1 | cut -d '=' -f2- | tr -d " \"'\r\n" || true)"
+fi
+SSH_PORT="${SSH_PORT:-${ENV_SSH_PORT:-${DETECTED_SSH_PORT:-2222}}}"
+DEPLOY_USER="${DEPLOY_USER:-${DETECTED_USER:-deploy}}"
 FORCE="${FORCE:-false}"
 
 # --- 0. PRE-FLIGHT CHECK: VERIFY AND LOCATE SSH AUTHORIZED KEYS ---
@@ -100,7 +104,7 @@ echo "==> 2. Setting up dedicated user (${DEPLOY_USER})..."
 if ! id "${DEPLOY_USER}" &>/dev/null; then
   useradd -m -s /bin/bash "${DEPLOY_USER}"
   usermod -aG sudo "${DEPLOY_USER}"
-  echo "${DEPLOY_USER} ALL=(ALL) NOPASSWD:ALL" > "/etc/sudoers.d/${DEPLOY_USER}"
+  echo "${DEPLOY_USER} ALL=(ALL) NOPASSWD: /usr/bin/docker, /usr/bin/apt-get, /usr/sbin/ufw, /usr/bin/systemctl" > "/etc/sudoers.d/${DEPLOY_USER}"
   chmod 0440 "/etc/sudoers.d/${DEPLOY_USER}"
 fi
 
@@ -188,7 +192,7 @@ ufw delete allow 22/tcp >/dev/null 2>&1 || true
 echo "==> 6. Configuring Fail2ban (Port ${SSH_PORT})..."
 cat > /etc/fail2ban/jail.local << EOF
 [DEFAULT]
-bantime = 1h
+bantime = 24h
 findtime = 10m
 maxretry = 3
 

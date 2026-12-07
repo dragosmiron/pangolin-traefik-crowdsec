@@ -6,9 +6,11 @@ When rebuilding a server from scratch or migrating to a new VPS, follow this gui
 
 ## 1. What Needs to be Backed Up?
 
-Only two items are required for a complete restore:
-1. `config/db/` (Contains the SQLite database files with your users, organizations, and tunnel definitions)
-2. `config/key` (Contains the Gerbil WireGuard private key)
+Four items are required for a complete restore:
+1. `config/db/` (SQLite database files with users, organizations, and tunnel definitions)
+2. `config/key` (Gerbil WireGuard private key)
+3. `config/config.yml` (Contains `server.secret` for existing sessions/tokens)
+4. `config/traefik/dynamic_config.yml` (Contains `crowdsecLapiKey`; or re-register the bouncer after restore)
 
 ---
 
@@ -16,11 +18,11 @@ Only two items are required for a complete restore:
 
 From inside `/opt/pangolin`:
 ```bash
-# Create an archive of database and keys
-tar -czvf pangolin-backup-$(date +%F).tar.gz config/db/ config/key
+# Create an encrypted archive of database, keys, and secrets
+tar -czf - config/db/ config/key config/config.yml config/traefik/dynamic_config.yml | gpg -c --cipher-algo AES256 -o pangolin-backup-$(date +%F).tar.gz.gpg
 ```
 
-Save this `.tar.gz` file securely off-site (e.g. to S3, encrypted local storage, or your password manager).
+Save this `.tar.gz.gpg` file securely off-site (e.g. S3 or encrypted local storage).
 
 ---
 
@@ -41,8 +43,8 @@ export LETSENCRYPT_EMAIL="admin@yourdomain.com"
 # 1. Stop Pangolin and Gerbil
 docker compose stop pangolin gerbil
 
-# 2. Extract your backup into config/
-tar -xzvf pangolin-backup-YYYY-MM-DD.tar.gz
+# 2. Extract your encrypted backup into config/
+gpg -d pangolin-backup-YYYY-MM-DD.tar.gz.gpg | tar -xzvf -
 
 # 3. Start services
 docker compose start pangolin gerbil
