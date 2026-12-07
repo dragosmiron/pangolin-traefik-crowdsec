@@ -53,7 +53,7 @@ services:
       resources:
         limits:
           memory: 256m
-    image: docker.io/fosrl/gerbil:1.5.2
+    image: docker.io/fosrl/gerbil:1.6.0
     ports:
       - 51820:51820/udp
       - 21820:21820/udp
