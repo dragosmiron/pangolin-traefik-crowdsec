@@ -80,7 +80,7 @@ services:
         - -f
         - http://localhost:3001/api/v1/
       timeout: 10s
-    image: docker.io/fosrl/pangolin:ee-1.23.0
+    image: docker.io/fosrl/pangolin:ee-1.27.2
     restart: unless-stopped
     volumes:
       - ./config:/app/config
