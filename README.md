@@ -99,7 +99,7 @@ curl -ks -I https://pangolin.yourdomain.com/.env
 
 - **Pangolin Manager:** `fosrl/pangolin:1.28.3-ee`
 - **Gerbil WireGuard Tunnel:** `fosrl/gerbil:1.6.1`
-- **Traefik Reverse Proxy:** `traefik:v3.8.0`
+- **Traefik Reverse Proxy:** `traefik:v3.8.2`
 - **CrowdSec IPS & WAF:** `crowdsecurity/crowdsec:v1.8.2`
 
 > [!NOTE]
