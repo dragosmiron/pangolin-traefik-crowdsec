@@ -100,7 +100,7 @@ curl -ks -I https://pangolin.yourdomain.com/.env
 - **Pangolin Manager:** `fosrl/pangolin:1.28.3-ee`
 - **Gerbil WireGuard Tunnel:** `fosrl/gerbil:1.6.1`
 - **Traefik Reverse Proxy:** `traefik:v3.8.2`
-- **CrowdSec IPS & WAF:** `crowdsecurity/crowdsec:v1.8.2`
+- **CrowdSec IPS & WAF:** `crowdsecurity/crowdsec:v1.8.3`
 
 > [!NOTE]
 > `configs/*.example` contains templates; `deploy.sh` writes live configs to `config/` (gitignored, except `config/crowdsec/acquis.d/`). Default Pangolin flags (`require_email_verification: false`, `allow_raw_resources: true`) assume invite-only self-hosting without SMTP.
