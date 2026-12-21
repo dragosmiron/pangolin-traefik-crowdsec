@@ -89,7 +89,7 @@ EXISTING_DOMAIN=""
 EXISTING_BASE=""
 EXISTING_EMAIL=""
 if [[ -f config/config.yml ]]; then
-  EXISTING_DOMAIN="$(grep 'dashboard_url:' config/config.yml | head -n1 | cut -d ':' -f2- | sed -e 's|https://||' -e 's|http://||' -e 's|/.*||' | tr -d '\"' | tr -d ' ' || true)"
+  EXISTING_DOMAIN="$(grep 'dashboard_url:' config/config.yml | head -n1 | cut -d ':' -f2- | sed -E -e 's|https?://||' -e 's|/.*||' | tr -d '\"' | tr -d ' ' || true)"
   EXISTING_BASE="$(grep 'base_domain:' config/config.yml | head -n1 | cut -d ':' -f2- | tr -d '\"' | tr -d ' ' || true)"
 fi
 
